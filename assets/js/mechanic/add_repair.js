@@ -91,16 +91,24 @@ function updateVehicleDetails() {
 const areaLabels = window.areaLabels || {};
 // the condition names (No Damage / Minor Scratch / Major Damage) come from REPAIR_DAMAGE_LEVELS via the page
 const damageLabels = window.damageLabels || {};
-const inspForm = document.querySelector(".insp-wrap")?.closest("form") || document;
+const inspForm =
+  document.querySelector(".insp-wrap")?.closest("form") || document;
 const popup = document.getElementById("panel-popup");
 let activeKey = null;
 
 const escHtml = (s) =>
-  String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  String(s).replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
 const conditionOf = (key) =>
   inspForm.querySelector(`input[name="area_${key}"]:checked`)?.value || "none";
 const noteInput = (key) => inspForm.querySelector(`input[name="note_${key}"]`);
-const partsOf = (key) => document.querySelectorAll(`[data-panel="${key}"], [data-pin="${key}"]`);
+const partsOf = (key) =>
+  document.querySelectorAll(`[data-panel="${key}"], [data-pin="${key}"]`);
 
 function paintArea(key) {
   const val = conditionOf(key);
@@ -114,7 +122,10 @@ function paintArea(key) {
     row.classList.toggle("state-major", val === "major");
     // the notes field shows once the area is damaged (or already has a note)
     const note = noteInput(key);
-    row.classList.toggle("show-note", val !== "none" || !!(note && note.value.trim()));
+    row.classList.toggle(
+      "show-note",
+      val !== "none" || !!(note && note.value.trim()),
+    );
   }
 }
 
@@ -141,7 +152,10 @@ function paintTotals() {
     sum.classList.toggle("has-damage", total > 0);
     sum.textContent = total
       ? `${total} area${total > 1 ? "s" : ""} damaged` +
-        [major && `${major} ${damageLabels.major || "major"}`, minor && `${minor} ${damageLabels.minor || "minor"}`]
+        [
+          major && `${major} ${damageLabels.major || "major"}`,
+          minor && `${minor} ${damageLabels.minor || "minor"}`,
+        ]
           .filter(Boolean)
           .reduce((s, p, i) => s + (i ? ", " : " — ") + p, "")
       : "No damage marked";
@@ -149,7 +163,9 @@ function paintTotals() {
 }
 
 function setCondition(key, val) {
-  const radio = inspForm.querySelector(`input[name="area_${key}"][value="${val}"]`);
+  const radio = inspForm.querySelector(
+    `input[name="area_${key}"][value="${val}"]`,
+  );
   if (radio && !radio.checked) {
     radio.checked = true;
     radio.dispatchEvent(new Event("change", { bubbles: true }));
@@ -158,7 +174,9 @@ function setCondition(key, val) {
 
 // highlight an area's parts on the car (hovering its row) or a whole sector (hovering the sector)
 function setHot(selector, on) {
-  document.querySelectorAll(selector).forEach((el) => el.classList.toggle("hot", on));
+  document
+    .querySelectorAll(selector)
+    .forEach((el) => el.classList.toggle("hot", on));
 }
 
 function showPopup(key, anchor, x, y) {
@@ -181,18 +199,27 @@ function showPopup(key, anchor, x, y) {
   }
   const pw = popup.offsetWidth,
     ph = popup.offsetHeight;
-  popup.style.left = Math.max(12, Math.min(x + 10, window.innerWidth - pw - 12)) + "px";
-  popup.style.top = Math.max(12, Math.min(y + 10, window.innerHeight - ph - 12)) + "px";
+  popup.style.left =
+    Math.max(12, Math.min(x + 10, window.innerWidth - pw - 12)) + "px";
+  popup.style.top =
+    Math.max(12, Math.min(y + 10, window.innerHeight - ph - 12)) + "px";
   popup.querySelector(".pp-btn.active")?.focus({ preventScroll: true });
-  document.querySelectorAll(".panel.open").forEach((el) => el.classList.remove("open"));
-  document.querySelectorAll(`[data-panel="${key}"]`).forEach((el) => el.classList.add("open"));
+  document
+    .querySelectorAll(".panel.open")
+    .forEach((el) => el.classList.remove("open"));
+  document
+    .querySelectorAll(`[data-panel="${key}"]`)
+    .forEach((el) => el.classList.add("open"));
 }
 
 function closePopup(returnFocus) {
   if (popup.style.display !== "block") return;
   popup.style.display = "none";
-  document.querySelectorAll(".panel.open").forEach((el) => el.classList.remove("open"));
-  if (returnFocus && activeKey) document.querySelector(`[data-panel="${activeKey}"][tabindex]`)?.focus();
+  document
+    .querySelectorAll(".panel.open")
+    .forEach((el) => el.classList.remove("open"));
+  if (returnFocus && activeKey)
+    document.querySelector(`[data-panel="${activeKey}"][tabindex]`)?.focus();
   activeKey = null;
 }
 
@@ -200,7 +227,9 @@ popup.addEventListener("click", (e) => {
   const b = e.target.closest(".pp-btn");
   if (b && activeKey) {
     setCondition(activeKey, b.dataset.val);
-    popup.querySelectorAll(".pp-btn").forEach((x) => x.classList.toggle("active", x === b));
+    popup
+      .querySelectorAll(".pp-btn")
+      .forEach((x) => x.classList.toggle("active", x === b));
   }
   if (e.target.closest(".pp-done")) closePopup(true);
 });
@@ -231,15 +260,20 @@ document.querySelectorAll(".panel[data-panel]").forEach((el) => {
       showPopup(key, el);
     }
   });
-  el.addEventListener("mouseenter", () => document.getElementById("row_" + key)?.classList.add("hot"));
-  el.addEventListener("mouseleave", () => document.getElementById("row_" + key)?.classList.remove("hot"));
+  el.addEventListener("mouseenter", () =>
+    document.getElementById("row_" + key)?.classList.add("hot"),
+  );
+  el.addEventListener("mouseleave", () =>
+    document.getElementById("row_" + key)?.classList.remove("hot"),
+  );
 });
 
 function flashRow(key) {
   const row = document.getElementById("row_" + key);
   if (!row) return;
   // on a wide screen the list sits beside the car, so bring the row into view; on a phone the popup is enough
-  if (window.matchMedia("(min-width: 960px)").matches) row.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  if (window.matchMedia("(min-width: 960px)").matches)
+    row.scrollIntoView({ behavior: "smooth", block: "nearest" });
   row.classList.remove("row-flash");
   void row.offsetWidth;
   row.classList.add("row-flash");
@@ -248,13 +282,21 @@ function flashRow(key) {
 // the list
 document.querySelectorAll(".insp-row").forEach((row) => {
   const key = row.dataset.key;
-  row.addEventListener("mouseenter", () => setHot(`[data-panel="${key}"]`, true));
-  row.addEventListener("mouseleave", () => setHot(`[data-panel="${key}"]`, false));
+  row.addEventListener("mouseenter", () =>
+    setHot(`[data-panel="${key}"]`, true),
+  );
+  row.addEventListener("mouseleave", () =>
+    setHot(`[data-panel="${key}"]`, false),
+  );
 });
 document.querySelectorAll(".insp-sector-head").forEach((head) => {
   const sec = head.parentElement.dataset.sector;
-  head.addEventListener("mouseenter", () => setHot(`.panel[data-sector="${sec}"]`, true));
-  head.addEventListener("mouseleave", () => setHot(`.panel[data-sector="${sec}"]`, false));
+  head.addEventListener("mouseenter", () =>
+    setHot(`.panel[data-sector="${sec}"]`, true),
+  );
+  head.addEventListener("mouseleave", () =>
+    setHot(`.panel[data-sector="${sec}"]`, false),
+  );
 });
 inspForm.addEventListener("change", (e) => {
   const m = e.target.name && e.target.name.match(/^area_(.+)$/);
@@ -262,7 +304,11 @@ inspForm.addEventListener("change", (e) => {
   paintArea(m[1]);
   paintTotals();
   if (activeKey === m[1])
-    popup.querySelectorAll(".pp-btn").forEach((b) => b.classList.toggle("active", b.dataset.val === e.target.value));
+    popup
+      .querySelectorAll(".pp-btn")
+      .forEach((b) =>
+        b.classList.toggle("active", b.dataset.val === e.target.value),
+      );
 });
 inspForm.addEventListener("input", (e) => {
   const m = e.target.name && e.target.name.match(/^note_(.+)$/);
@@ -272,7 +318,8 @@ inspForm.addEventListener("input", (e) => {
 });
 
 document.addEventListener("click", (e) => {
-  if (!popup.contains(e.target) && !e.target.closest(".panel")) closePopup(false);
+  if (!popup.contains(e.target) && !e.target.closest(".panel"))
+    closePopup(false);
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closePopup(true);
@@ -280,7 +327,9 @@ document.addEventListener("keydown", (e) => {
 
 // first paint (also covers values the browser or a live-update restore put back)
 function paintAll() {
-  document.querySelectorAll(".insp-row").forEach((row) => paintArea(row.dataset.key));
+  document
+    .querySelectorAll(".insp-row")
+    .forEach((row) => paintArea(row.dataset.key));
   paintTotals();
 }
 paintAll();

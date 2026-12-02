@@ -15,7 +15,10 @@
 // If Motion failed to load (CDN down), everything is simply shown, with Chart.js's own animation.
 (function () {
   var M = window.Motion;
-  var gentle = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var gentle = !!(
+    window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
   var on = !!(M && M.animate && M.inView);
   var soft = { type: "spring", stiffness: 260, damping: 28 }; // settles without a wobble
 
@@ -25,10 +28,27 @@
   window.tgChartInView = function (canvasId, make) {
     var canvas = document.getElementById(canvasId);
     if (!canvas) return;
-    var job = { done: false, run: function (animate) { if (!job.done) { job.done = true; make(animate); } } };
-    if (!on) { job.run(true); return; }
+    var job = {
+      done: false,
+      run: function (animate) {
+        if (!job.done) {
+          job.done = true;
+          make(animate);
+        }
+      },
+    };
+    if (!on) {
+      job.run(true);
+      return;
+    }
     pendingCharts.push(job);
-    M.inView(canvas.closest(".card") || canvas, function () { job.run(true); }, { amount: 0.3 });
+    M.inView(
+      canvas.closest(".card") || canvas,
+      function () {
+        job.run(true);
+      },
+      { amount: 0.3 },
+    );
   };
 
   window.tgRiseInView = function (selector) {
@@ -36,15 +56,33 @@
     [].slice.call(document.querySelectorAll(selector)).forEach(function (el) {
       el.style.opacity = "0";
       hiddenCards.push(el);
-      M.inView(el, function () {
-        // cards side by side in one grid row come in one after another
-        var col = Array.prototype.indexOf.call(el.parentNode.children, el) % 4;
-        var anim = gentle
-          ? M.animate(el, { opacity: [0, 1] }, { duration: 0.45, ease: "easeOut", delay: col * 0.07 })
-          : M.animate(el, { opacity: [0, 1], y: [18, 0] }, Object.assign({ delay: col * 0.07 }, soft));
-        // hand the card's style back to the CSS — a frame later, after Motion writes its final values
-        anim.then(function () { requestAnimationFrame(function () { el.style.opacity = ""; el.style.transform = ""; }); });
-      }, { amount: 0.15 });
+      M.inView(
+        el,
+        function () {
+          // cards side by side in one grid row come in one after another
+          var col =
+            Array.prototype.indexOf.call(el.parentNode.children, el) % 4;
+          var anim = gentle
+            ? M.animate(
+                el,
+                { opacity: [0, 1] },
+                { duration: 0.45, ease: "easeOut", delay: col * 0.07 },
+              )
+            : M.animate(
+                el,
+                { opacity: [0, 1], y: [18, 0] },
+                Object.assign({ delay: col * 0.07 }, soft),
+              );
+          // hand the card's style back to the CSS — a frame later, after Motion writes its final values
+          anim.then(function () {
+            requestAnimationFrame(function () {
+              el.style.opacity = "";
+              el.style.transform = "";
+            });
+          });
+        },
+        { amount: 0.15 },
+      );
     });
   };
 
@@ -54,17 +92,37 @@
       if (!on || isNaN(target) || target === 0) return;
       var text = el.textContent;
       el.textContent = "0";
-      M.inView(el, function () {
-        M.animate(0, target, { duration: 0.9, ease: "easeOut", onUpdate: function (v) { el.textContent = Math.round(v); } })
-          .then(function () { el.textContent = text; });
-      }, { amount: 0.5 });
+      M.inView(
+        el,
+        function () {
+          M.animate(0, target, {
+            duration: 0.9,
+            ease: "easeOut",
+            onUpdate: function (v) {
+              el.textContent = Math.round(v);
+            },
+          }).then(function () {
+            el.textContent = text;
+          });
+        },
+        { amount: 0.5 },
+      );
     });
   };
 
   window.tgWhenInView = function (el, fn) {
     if (!el) return;
-    if (!on) { fn(); return; }
-    M.inView(el, function () { fn(); }, { amount: 0.3 });
+    if (!on) {
+      fn();
+      return;
+    }
+    M.inView(
+      el,
+      function () {
+        fn();
+      },
+      { amount: 0.3 },
+    );
   };
 
   window.tgHoverLift = function (selector) {
@@ -72,14 +130,21 @@
     [].slice.call(document.querySelectorAll(selector)).forEach(function (el) {
       M.hover(el, function () {
         M.animate(el, { y: -3 }, soft);
-        return function () { M.animate(el, { y: 0 }, soft); };
+        return function () {
+          M.animate(el, { y: 0 }, soft);
+        };
       });
     });
   };
 
   // Printing (Monthly Report) before scrolling down: show every card and draw every chart still waiting
   window.addEventListener("beforeprint", function () {
-    hiddenCards.forEach(function (el) { el.style.opacity = ""; el.style.transform = ""; });
-    pendingCharts.forEach(function (job) { job.run(false); });
+    hiddenCards.forEach(function (el) {
+      el.style.opacity = "";
+      el.style.transform = "";
+    });
+    pendingCharts.forEach(function (job) {
+      job.run(false);
+    });
   });
 })();
